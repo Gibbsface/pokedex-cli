@@ -24,7 +24,10 @@ func main() {
 
 		cmd, ok := getCommands()[tokens[0]]
 		if ok {
-			cmd.callback()
+			err := cmd.callback()
+			if err != nil {
+				fmt.Printf("Error with %v: %s", cmd.name, err)
+			}
 		} else {
 			fmt.Println("Unknown command")
 		}

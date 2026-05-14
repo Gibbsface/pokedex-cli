@@ -1,7 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
 )
@@ -24,6 +26,11 @@ func getCommands() map[string]cliCommand {
 			description: "Displays a help message",
 			callback:    commandHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "Lists 20 locations in the world",
+			callback:    commandMap,
+		},
 	}
 }
 
@@ -41,6 +48,28 @@ func commandHelp() error {
 	for _, cmd := range getCommands() {
 		fmt.Printf("%s: %s\n", cmd.name, cmd.description)
 	}
+
+	return nil
+}
+
+func commandMap() error {
+	resp, err := http.Get("https://pokeapi.co/api/v2/location-area/")
+	if err != nil {
+		return fmt.Errorf("Error forming map request: %w", err)
+	}
+
+	var locations Location
+
+	err = json.NewDecoder(resp.Body).Decode(&locations)
+	if err != nil {
+		return fmt.Errorf("Error with map trying to fetch and decode json: %w", err)
+	}
+
+	//TODO right now this just prints out the first place. We want to print all 20
+	fmt.Println(locations.Results[0].Name)
+
+	//TODO we also need to store the "next" and "previous" URLS according to:
+	// ?offset=20&limit=20
 
 	return nil
 }
