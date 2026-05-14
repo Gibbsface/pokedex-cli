@@ -71,6 +71,12 @@ func commandMap() error {
 	//TODO we also need to store the "next" and "previous" URLS according to:
 	// ?offset=20&limit=20
 
+	/*
+		TODO
+		Ask Boots:
+		I created a separate struct called "Locations" which stores the unmarshaled JSON of a location request. I stored this struct declaration in a new .go file called "json_structs.go". Is this a good way to structure this?
+	*/
+
 	return nil
 }
 
