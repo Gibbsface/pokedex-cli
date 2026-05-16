@@ -11,7 +11,12 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
+}
+
+type config struct {
+	nextURL string
+	prevURL string
 }
 
 func getCommands() map[string]cliCommand {
@@ -28,19 +33,24 @@ func getCommands() map[string]cliCommand {
 		},
 		"map": {
 			name:        "map",
-			description: "Lists 20 locations in the world",
+			description: "Lists (the next) 20 locations in the world",
 			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "map",
+			description: "Lists the previous 20 locations in the world",
+			callback:    commandMapb,
 		},
 	}
 }
 
-func commandExit() error {
+func commandExit(config *config) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp() error {
+func commandHelp(config *config) error {
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")
 	fmt.Println()
@@ -52,30 +62,52 @@ func commandHelp() error {
 	return nil
 }
 
-func commandMap() error {
-	resp, err := http.Get("https://pokeapi.co/api/v2/location-area/")
-	if err != nil {
-		return fmt.Errorf("Error forming map request: %w", err)
-	}
+func commandMap(config *config) error {
 
-	var locations Location
-
-	err = json.NewDecoder(resp.Body).Decode(&locations)
-	if err != nil {
-		return fmt.Errorf("Error with map trying to fetch and decode json: %w", err)
-	}
-
-	//TODO right now this just prints out the first place. We want to print all 20
-	fmt.Println(locations.Results[0].Name)
-
-	//TODO we also need to store the "next" and "previous" URLS according to:
-	// ?offset=20&limit=20
+	err := mapHelper(config.nextURL, config)
+	return err
 
 	/*
 		TODO
 		Ask Boots:
 		I created a separate struct called "Locations" which stores the unmarshaled JSON of a location request. I stored this struct declaration in a new .go file called "json_structs.go". Is this a good way to structure this?
 	*/
+}
+
+func commandMapb(config *config) error {
+
+	if config.prevURL == "" {
+		fmt.Println("you're on the first page")
+		return nil
+	}
+
+	err := mapHelper(config.prevURL, config)
+	return err
+}
+
+// create the req and do the thing
+func mapHelper(url string, config *config) error {
+	resp, err := http.Get(url)
+	if err != nil {
+		return fmt.Errorf("Error forming map request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	// decode the stuff
+	var locations MapList
+	err = json.NewDecoder(resp.Body).Decode(&locations)
+	if err != nil {
+		return fmt.Errorf("Error with map trying to fetch and decode json: %w", err)
+	}
+
+	// print da stuff
+	for _, loc := range locations.Results {
+		fmt.Println(loc.Name)
+	}
+
+	config.nextURL = locations.Next
+	hand, _ := locations.Previous.(string)
+	config.prevURL = hand
 
 	return nil
 }

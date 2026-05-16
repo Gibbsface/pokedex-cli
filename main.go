@@ -10,6 +10,10 @@ const PROMPT = "Pokedex > "
 
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
+	config := &config{
+		prevURL: "",
+		nextURL: "https://pokeapi.co/api/v2/location-area/",
+	}
 
 	for {
 		fmt.Print(PROMPT)
@@ -24,7 +28,7 @@ func main() {
 
 		cmd, ok := getCommands()[tokens[0]]
 		if ok {
-			err := cmd.callback()
+			err := cmd.callback(config)
 			if err != nil {
 				fmt.Printf("Error with %v: %s", cmd.name, err)
 			}

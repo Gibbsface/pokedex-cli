@@ -1,6 +1,6 @@
 package main
 
-type Location struct {
+type MapList struct {
 	Count    int    `json:"count"`
 	Next     string `json:"next"`
 	Previous any    `json:"previous"`
