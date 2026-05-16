@@ -1,4 +1,4 @@
-package main
+package pokeapi
 
 type MapList struct {
 	Count    int    `json:"count"`

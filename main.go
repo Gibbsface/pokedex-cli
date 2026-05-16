@@ -18,15 +18,14 @@ func main() {
 	for {
 		fmt.Print(PROMPT)
 
+		//This can go in a "getInput()" function in repl.go. needs to return string slice
 		scanner.Scan()
-		input := scanner.Text()
-
-		tokens := cleanInput(input)
+		tokens := cleanInput(scanner.Text())
 		if len(tokens) < 1 {
 			continue
 		}
-
 		cmd, ok := getCommands()[tokens[0]]
+
 		if ok {
 			err := cmd.callback(config)
 			if err != nil {
