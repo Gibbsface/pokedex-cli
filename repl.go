@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"strings"
 )
 
@@ -13,6 +14,11 @@ type cliCommand struct {
 type config struct {
 	nextURL string
 	prevURL string
+}
+
+func getTokens(scanner *bufio.Scanner) []string {
+	scanner.Scan()
+	return cleanInput(scanner.Text())
 }
 
 func getCommands() map[string]cliCommand {
@@ -33,7 +39,7 @@ func getCommands() map[string]cliCommand {
 			callback:    commandMap,
 		},
 		"mapb": {
-			name:        "map",
+			name:        "mapb",
 			description: "Lists the previous 20 locations in the world",
 			callback:    commandMapb,
 		},
