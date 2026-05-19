@@ -9,15 +9,8 @@ import (
 )
 
 func commandMap(config *config) error {
-
 	err := mapHelper(config.nextURL, config)
 	return err
-
-	/*
-		TODO
-		Ask Boots:
-		I created a separate struct called "Locations" which stores the unmarshaled JSON of a location request. I stored this struct declaration in a new .go file called "json_structs.go". Is this a good way to structure this?
-	*/
 }
 
 func commandMapb(config *config) error {
