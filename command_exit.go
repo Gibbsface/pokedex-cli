@@ -5,8 +5,8 @@ import (
 	"os"
 )
 
-func commandExit(config *config) error {
-	fmt.Println("Closing the Pokedex... Goodbye!")
+func commandExit(s *state) error {
+	fmt.Println("\tClosing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }

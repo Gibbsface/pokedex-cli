@@ -1,52 +1,49 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"net/http"
 
 	"github.com/gibbsface/pokedex/internal/pokeapi"
 )
 
-func commandMap(config *config) error {
-	err := mapHelper(config.nextURL, config)
-	return err
+func commandMap(s *state) error {
+	s.mapPage += 1
+
+	err := mapHelper(s.mapPage, s.verby)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func commandMapb(config *config) error {
-
-	if config.prevURL == "" {
-		fmt.Println("you're on the first page")
+func commandMapb(s *state) error {
+	if s.mapPage == 1 {
+		fmt.Println("\tyou're on the first page")
 		return nil
 	}
 
-	err := mapHelper(config.prevURL, config)
-	return err
+	s.mapPage -= 1
+	return mapHelper(s.mapPage, s.verby)
 }
 
-// create the req and do the thing
-func mapHelper(url string, config *config) error {
-	resp, err := http.Get(url)
+func mapHelper(n int, verby bool) error {
+	offset := MAP_PAGE_LENGTH * (n - 1)
+	limit := MAP_PAGE_LENGTH
+
+	if verby {
+		fmt.Printf("\t+++ MAP PAGE %d +++\n", n)
+		fmt.Printf("\t(areas %d to %d)\n", offset, offset+limit)
+	}
+
+	result, err := pokeapi.GetMapPage(offset, limit)
 	if err != nil {
-		return fmt.Errorf("Error forming map request: %w", err)
-	}
-	defer resp.Body.Close()
-
-	// decode the stuff
-	var locations pokeapi.MapList
-	err = json.NewDecoder(resp.Body).Decode(&locations)
-	if err != nil {
-		return fmt.Errorf("Error with map trying to fetch and decode json: %w", err)
+		return err
 	}
 
-	// print da stuff
-	for _, loc := range locations.Results {
-		fmt.Println(loc.Name)
+	for _, area := range result {
+		fmt.Printf("\t%s\n", area)
 	}
-
-	config.nextURL = locations.Next
-	hand, _ := locations.Previous.(string)
-	config.prevURL = hand
 
 	return nil
 }
