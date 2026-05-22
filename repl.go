@@ -7,29 +7,9 @@ import (
 	"strings"
 )
 
-type cliCommand struct {
-	name        string
-	description string
-	callback    func(*state) error
-}
-
-type state struct {
-	mapPage int
-	verby   bool
-	//api     *pokeapi
-}
-
-func initState() *state {
-	return &state{
-		mapPage: 0,
-		verby:   DEFAULT_VERBY,
-	}
-}
-
-func RunREPL() {
+func RunREPL(s *state) {
 
 	commands := getCommands()
-	state := initState()
 
 	for {
 		//print prompt
@@ -42,21 +22,21 @@ func RunREPL() {
 			continue
 		}
 
-		//the first token is the requested command, it could be invalid
-		//if its invalid, we'll let the user know and skip it
-		user_command := tokens[0]
-		command, ok := commands[tokens[0]]
+		//identify the requested command, continue if unknown
+		cmd_token := tokens[0]
+		command, ok := commands[cmd_token]
 		if !ok {
-			fmt.Printf("\tUnkown command \"%v\"\n", user_command)
+			fmt.Printf("\tUnkown command \"%v\"\n", cmd_token)
 			continue
 		}
 
 		//call the registered callback function and do the thing
-		err := command.callback(state)
+		err := command.callback(s)
 		if err != nil {
 			fmt.Printf("\tError with %v: %s", command.name, err)
 		}
 
+		//repeat REPL loop
 	}
 }
 

@@ -1,6 +1,6 @@
 package pokeapi
 
-type MapPage struct {
+type RawMapPage struct {
 	Count    int    `json:"count"`
 	Next     string `json:"next"`
 	Previous any    `json:"previous"`
@@ -10,7 +10,7 @@ type MapPage struct {
 	} `json:"results"`
 }
 
-type LocationArea struct {
+type RawEncounters struct {
 	ID                   int    `json:"id"`
 	Name                 string `json:"name"`
 	GameIndex            int    `json:"game_index"`
@@ -63,7 +63,7 @@ type LocationArea struct {
 	} `json:"pokemon_encounters"`
 }
 
-type PokemonRaw struct {
+type RawPokemon struct {
 	ID             int    `json:"id"`
 	Name           string `json:"name"`
 	BaseExperience int    `json:"base_experience"`
@@ -345,17 +345,4 @@ type PokemonRaw struct {
 			Slot     int  `json:"slot"`
 		} `json:"abilities"`
 	} `json:"past_abilities"`
-}
-
-type Pokemon struct {
-	Name           string
-	Height         int
-	Weight         int
-	HP             int
-	Attack         int
-	Defense        int
-	SpecialAttack  int
-	SpecialDefense int
-	Speed          int
-	Types          []string
 }

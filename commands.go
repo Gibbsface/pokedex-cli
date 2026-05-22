@@ -1,5 +1,11 @@
 package main
 
+type cliCommand struct {
+	name        string
+	description string
+	callback    func(*state) error
+}
+
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"exit": {
