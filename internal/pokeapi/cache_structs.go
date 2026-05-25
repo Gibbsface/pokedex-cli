@@ -3,14 +3,13 @@ package pokeapi
 import "sync"
 
 type cache struct {
-	entries map[string]map[any]*entry
+	entries map[string]*entry
 	mu      sync.RWMutex
 }
 
 type entry struct {
-	kind    string
-	data    any
 	isStale bool
+	data    any
 }
 
 // type mapCacheEntry struct {

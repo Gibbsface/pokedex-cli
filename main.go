@@ -1,10 +1,15 @@
 package main
 
-import "github.com/gibbsface/pokedex/internal/pokeapi"
+import (
+	"time"
+
+	"github.com/gibbsface/pokedex/internal/pokeapi"
+)
 
 func main() {
 	//spin up an object to keep the cache alive in memory
 	api := pokeapi.NewAPI()
+	time.Sleep(time.Second)
 
 	// initialize state
 	initialState := &state{

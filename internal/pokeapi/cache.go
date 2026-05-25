@@ -7,20 +7,15 @@ import (
 )
 
 func NewCache() *cache {
-	entriesMap := make(map[string]map[any]*entry)
 
-	entriesMap[KIND_MAP] = make(map[any]*entry)
-	entriesMap[KIND_ENCOUNTERS] = make(map[any]*entry)
-	entriesMap[KIND_POKEMON] = make(map[any]*entry)
-
-	newCache := cache{
-		entries: entriesMap,
+	newCache := &cache{
+		entries: make(map[string]*entry),
 		mu:      sync.RWMutex{},
 	}
 
 	go newCache.reapLoop(REAP_INTERVAL)
 
-	return &newCache
+	return newCache
 }
 
 func (c *cache) reapLoop(interval int) {
@@ -28,67 +23,51 @@ func (c *cache) reapLoop(interval int) {
 	t := time.NewTicker(duration)
 
 	if VERBY {
-		fmt.Println("starting reap loop...")
+		fmt.Println("Starting Reap Loop...")
 	}
 
+	// loop will activate every tick
 	for range t.C {
 
-		if VERBY {
-			fmt.Printf("The Reapening!")
-		}
-
+		// The Reapening!
 		c.mu.Lock()
-		for kind, entryMap := range c.entries {
-			for key, entry := range entryMap {
-
-				// inner loop through [kind][key]
+		for url, entry := range c.entries {
+			if entry.isStale {
 				if VERBY {
-					fmt.Printf("checking [%v][%v]: ", kind, key)
+					fmt.Printf("reaping!")
 				}
-
-				if entry.isStale {
-					if VERBY {
-						fmt.Printf("reaping! ")
-					}
-					delete(c.entries[kind], key)
-				} else {
-					if VERBY {
-						fmt.Printf("marking...")
-					}
-					entry.isStale = true
+				delete(c.entries, url)
+			} else {
+				if VERBY {
+					fmt.Printf("marking %v. ", url)
 				}
-				//finish inner loop
-
+				entry.isStale = true
 			}
 		}
 		c.mu.Unlock()
-
-		if VERBY {
-			fmt.Println("Done...")
-		}
 	}
 }
 
-func (c *cache) Add(kind string, key any, value any) {
-	fmt.Printf("Adding cache: %v, %v", kind, key)
+func (c *cache) Add(url string, value any) {
+	if VERBY {
+		fmt.Printf("Caching: %v\n", url)
+	}
 
 	e := &entry{
-		kind:    kind,
 		data:    value,
 		isStale: false,
 	}
 
 	c.mu.Lock()
-	c.entries[kind][key] = e
+	c.entries[url] = e
 	c.mu.Unlock()
 }
 
-func (c *cache) Get(kind string, key any) (any, bool) {
+func (c *cache) Get(url string) (any, bool) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
-	ans, ok := c.entries[kind][key]
-	if !ok {
-		return nil, false
+	if ans, ok := c.entries[url]; ok {
+		return ans.data, ok
 	}
-	return ans.data, ok
+	return nil, false
 }
