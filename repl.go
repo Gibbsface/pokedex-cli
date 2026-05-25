@@ -17,18 +17,31 @@ func RunREPL(s *state) {
 
 		//scan and tokenize user input.
 		// ok=false if the input is empty
-		tokens, ok := getTokens()
-		if !ok {
+		tokens := getTokens()
+
+		cmd_token := ""
+		arg_token := ""
+		num_args := len(tokens)
+
+		switch num_args {
+		case 2:
+			arg_token = tokens[1]
+			fallthrough
+		case 1:
+			cmd_token = tokens[0]
+		case 0:
 			continue
 		}
 
 		//identify the requested command, continue if unknown
-		cmd_token := tokens[0]
 		command, ok := commands[cmd_token]
 		if !ok {
 			fmt.Printf("\tUnkown command \"%v\"\n", cmd_token)
 			continue
 		}
+
+		// command is valid, pass arg token to state
+		s.arg = arg_token
 
 		//call the registered callback function and do the thing
 		err := command.callback(s)
@@ -40,15 +53,11 @@ func RunREPL(s *state) {
 	}
 }
 
-func getTokens() ([]string, bool) {
+func getTokens() []string {
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Scan()
 	input_str := scanner.Text()
 	tokens := strings.Fields(strings.ToLower(input_str))
 
-	if len(tokens) < 1 {
-		return []string{}, false
-	}
-
-	return tokens, true
+	return tokens
 }

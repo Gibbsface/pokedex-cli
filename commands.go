@@ -8,10 +8,25 @@ type cliCommand struct {
 
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
+		"catch": {
+			name:        "catch",
+			description: "Attempts to catch a pokemon and add it to the pokedex",
+			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Lists the stats of a pokemon ONLY if it is in the pokedex",
+			callback:    commandInspect,
+		},
 		"exit": {
 			name:        "exit",
 			description: "Exits the Pokedex",
 			callback:    commandExit,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Given a location, lists the possible pokemon encounters",
+			callback:    commandExplore,
 		},
 		"help": {
 			name:        "help",

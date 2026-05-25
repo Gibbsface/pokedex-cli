@@ -12,6 +12,7 @@ type state struct {
 	nextMapPage int
 	prevMapPage int
 	verby       bool
-	pokedex     []string
+	arg         string
+	pokedex     *[]string
 	api         *pokeapi.API
 }

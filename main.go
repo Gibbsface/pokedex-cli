@@ -11,10 +11,13 @@ func main() {
 	api := pokeapi.NewAPI()
 	time.Sleep(time.Second)
 
+	// initialize pokedex
+	pokedex := make([]string, 0)
+
 	// initialize state
 	initialState := &state{
 		api:         api,
-		pokedex:     make([]string, 0),
+		pokedex:     &pokedex,
 		nextMapPage: 1,
 		prevMapPage: 0,
 		verby:       DEFAULT_VERBY,
