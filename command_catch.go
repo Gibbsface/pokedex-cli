@@ -13,6 +13,9 @@ func commandCatch(s *state) error {
 		return fmt.Errorf("invalid pokemon '%v'\n", name)
 	}
 
+	fmt.Printf("\tThrowing a Pokeball at %s...\n", name)
+	//TODO right now there is a 100% catch rate
+
 	fmt.Printf("\tCaught! %v's data added to the pokedex.\n", name)
 	*s.pokedex = append(*s.pokedex, name)
 

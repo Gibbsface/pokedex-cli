@@ -10,6 +10,7 @@ import (
 func RunREPL(s *state) {
 
 	commands := getCommands()
+	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
 		//print prompt
@@ -17,7 +18,7 @@ func RunREPL(s *state) {
 
 		//scan and tokenize user input.
 		// ok=false if the input is empty
-		tokens := getTokens()
+		tokens := getTokens(scanner)
 
 		cmd_token := ""
 		arg_token := ""
@@ -53,8 +54,7 @@ func RunREPL(s *state) {
 	}
 }
 
-func getTokens() []string {
-	scanner := bufio.NewScanner(os.Stdin)
+func getTokens(scanner *bufio.Scanner) []string {
 	scanner.Scan()
 	input_str := scanner.Text()
 	tokens := strings.Fields(strings.ToLower(input_str))

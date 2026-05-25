@@ -43,6 +43,11 @@ func getCommands() map[string]cliCommand {
 			description: "Lists the previous 20 locations in the world",
 			callback:    commandMapb,
 		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Lists your captured pokemon.",
+			callback:    commandPokedex,
+		},
 		"verby": {
 			name:        "verby",
 			description: "Toggles verbose mode on/off",
