@@ -6,10 +6,23 @@ import (
 	"net/http"
 )
 
-func ReqMap(n int) ([]string, error) {
+func (api *API) ReqMap(n int) ([]string, error) {
 
 	// create url to request map
 	url := fmt.Sprintf("%slocation-area?offset=%d&limit=%d", BASE_URL, MAP_LIMIT*(n-1), MAP_LIMIT)
+
+	if value, ok := api.cache.Get(KIND_MAP, n); ok {
+		if value, ok := value.([]string); ok {
+			fmt.Printf("Cache hit! Map Page %v\n", n)
+			return value, nil
+		} else {
+			fmt.Printf("Cache Yikes! Fetching Map Page %v...", n)
+			// somehow the cache returned something weird
+		}
+	} else {
+		fmt.Printf("Cache miss! Fetching Map Page %v...", n)
+		//cache missed
+	}
 
 	// make the request
 	resp, err := http.Get(url)
@@ -30,6 +43,9 @@ func ReqMap(n int) ([]string, error) {
 	for _, area := range mapPage.Results {
 		ans = append(ans, area.Name)
 	}
+
+	// cache it
+	api.cache.Add(KIND_MAP, n, ans)
 
 	return ans, nil
 }

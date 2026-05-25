@@ -2,8 +2,6 @@ package main
 
 import (
 	"fmt"
-
-	"github.com/gibbsface/pokedex/internal/pokeapi"
 )
 
 func commandMap(s *state) error {
@@ -11,7 +9,7 @@ func commandMap(s *state) error {
 	n := s.nextMapPage
 
 	// helper just needs page number to fetch and print
-	err := mapHelper(n)
+	err := mapHelper(n, s)
 	if err != nil {
 		return err
 	}
@@ -38,7 +36,7 @@ func commandMapb(s *state) error {
 	}
 
 	// helper just needs page number to fetch and print
-	err := mapHelper(n)
+	err := mapHelper(n, s)
 	if err != nil {
 		return err
 	}
@@ -55,9 +53,9 @@ func commandMapb(s *state) error {
 	return nil
 }
 
-func mapHelper(n int) error {
+func mapHelper(n int, s *state) error {
 
-	locations, err := pokeapi.ReqMap(n)
+	locations, err := s.api.ReqMap(n)
 	if err != nil {
 		return fmt.Errorf("Error trying to request map page %d\n\t%w", n, err)
 	}

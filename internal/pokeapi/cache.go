@@ -1,48 +1,94 @@
 package pokeapi
 
-func StartPokeCache() error {
-	return nil
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+func NewCache() *cache {
+	entriesMap := make(map[string]map[any]*entry)
+
+	entriesMap[KIND_MAP] = make(map[any]*entry)
+	entriesMap[KIND_ENCOUNTERS] = make(map[any]*entry)
+	entriesMap[KIND_POKEMON] = make(map[any]*entry)
+
+	newCache := cache{
+		entries: entriesMap,
+		mu:      sync.RWMutex{},
+	}
+
+	go newCache.reapLoop(REAP_INTERVAL)
+
+	return &newCache
 }
 
-// type cache struct {
-// 	entries []entry
-// 	mu      sync.RWMutex
-// }
+func (c *cache) reapLoop(interval int) {
+	duration := time.Duration(interval * int(time.Second))
+	t := time.NewTicker(duration)
 
-// type entry struct {
-// 	kind        string
-// 	data        any
-// 	timeCreated time.Time
-// }
+	if VERBY {
+		fmt.Println("starting reap loop...")
+	}
 
-// func NewCache(interval int, verby bool) *cache {
-// 	//go c.reapLoop(time.Duration(interval))
-// 	return &cache{
-// 		entries: []entry{},
-// 		mu:      sync.RWMutex{},
-// 	}
-// }
+	for range t.C {
 
-// func (c *cache) Add(kind string, data any) {
-// 	e := entry{
-// 		kind:        kind,
-// 		data:        data,
-// 		timeCreated: time.Now(),
-// 	}
-// 	c.mu.Lock()
-// 	c.entries = append(c.entries, e)
-// 	c.mu.Unlock()
-// }
+		if VERBY {
+			fmt.Printf("The Reapening!")
+		}
 
-// func (c *Cache) reapLoop(interval time.Duration) {
-// 	ticker := time.NewTicker(interval)
-// 	for range ticker.C {
-// 		c.mu.Lock()
-// 		for key, entry := range c.c {
-// 			if time.Since(entry.createdAt) > interval {
-// 				delete(c.c, key)
-// 			}
-// 		}
-// 		c.mu.Unlock()
-// 	}
-// }
+		c.mu.Lock()
+		for kind, entryMap := range c.entries {
+			for key, entry := range entryMap {
+
+				// inner loop through [kind][key]
+				if VERBY {
+					fmt.Printf("checking [%v][%v]: ", kind, key)
+				}
+
+				if entry.isStale {
+					if VERBY {
+						fmt.Printf("reaping! ")
+					}
+					delete(c.entries[kind], key)
+				} else {
+					if VERBY {
+						fmt.Printf("marking...")
+					}
+					entry.isStale = true
+				}
+				//finish inner loop
+
+			}
+		}
+		c.mu.Unlock()
+
+		if VERBY {
+			fmt.Println("Done...")
+		}
+	}
+}
+
+func (c *cache) Add(kind string, key any, value any) {
+	fmt.Printf("Adding cache: %v, %v", kind, key)
+
+	e := &entry{
+		kind:    kind,
+		data:    value,
+		isStale: false,
+	}
+
+	c.mu.Lock()
+	c.entries[kind][key] = e
+	c.mu.Unlock()
+}
+
+func (c *cache) Get(kind string, key any) (any, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	ans, ok := c.entries[kind][key]
+	if !ok {
+		return nil, false
+	}
+	return ans.data, ok
+}
